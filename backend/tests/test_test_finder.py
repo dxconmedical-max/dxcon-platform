@@ -43,6 +43,20 @@ class TestFinderRulesTestCase(unittest.TestCase):
         self.assertNotIn("price", out["topics"][0]["catalog_tests"][0])
 
 
+    def test_one_family_cannot_crowd_out_other_tests(self):
+        rows = [
+            SimpleNamespace(code=f"GLU{i}", name=f"Glucose sau ăn {i} giờ", category="a", sample_type="b")
+            for i in range(1, 9)
+        ]
+        rows.append(SimpleNamespace(code="GLU", name="Glucose", category="a", sample_type="b"))
+        rows.append(SimpleNamespace(code="A1C", name="HbA1c", category="a", sample_type="b"))
+        names = [t["name"] for t in test_finder.search("tiểu đường", rows)["topics"][0]["catalog_tests"]]
+        self.assertIn("HbA1c", names)
+        self.assertIn("Glucose", names)
+        self.assertLessEqual(len(names), 6)
+        self.assertEqual(len(names), len(set(names)))
+
+
 class TestFinderApiTestCase(unittest.TestCase):
     def setUp(self):
         self.app = create_app()

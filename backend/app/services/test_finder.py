@@ -32,7 +32,7 @@ TOPICS: list[dict] = [
         "keywords": ["tieu duong", "duong huyet", "duong mau", "dai thao duong", "hba1c", "glucose", "tien tieu duong"],
         "about": "Đánh giá đường huyết hiện tại và kiểm soát đường huyết trong vài tháng gần đây.",
         "tests": ["Đường huyết lúc đói", "HbA1c"],
-        "test_terms": ["glucose", "duong huyet", "hba1c"],
+        "test_terms": ["hba1c", "glucose", "duong huyet"],
     },
     {
         "id": "lipids",
@@ -141,16 +141,23 @@ def match_topics(query: str, limit: int = 4) -> list[dict]:
     return [topic for _, topic in scored[:limit]]
 
 
-def find_catalog_tests(topic: dict, catalog_rows, limit: int = 8) -> list[dict]:
-    """Pick catalog rows whose normalised name/code contains one of the topic's terms."""
-    terms = topic["test_terms"]
+def find_catalog_tests(topic: dict, catalog_rows, limit: int = 6, per_term: int = 2) -> list[dict]:
+    """Pick catalog rows matching the topic's terms, term by term (in the order listed).
+
+    Each term contributes at most `per_term` rows, shortest names first, so one family of tests
+    (for example many "Glucose sau ăn ..." variants) cannot crowd out the others (for example HbA1c).
+    """
+    prepared = [(row, normalize(f"{row.name} {row.code}")) for row in catalog_rows]
     found: list[dict] = []
-    for row in catalog_rows:
-        haystack = normalize(f"{row.name} {row.code}")
-        if any(term in haystack for term in terms):
+    seen: set[str] = set()
+    for term in topic["test_terms"]:
+        matches = [(row, hay) for row, hay in prepared if term in hay and row.code not in seen]
+        matches.sort(key=lambda item: (len(str(item[0].name)), str(item[0].name)))
+        for row, _ in matches[:per_term]:
+            seen.add(row.code)
             found.append({"code": row.code, "name": row.name, "category": row.category, "sample_type": row.sample_type})
             if len(found) >= limit:
-                break
+                return found
     return found
 
 
