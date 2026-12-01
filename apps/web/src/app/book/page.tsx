@@ -5,13 +5,82 @@ import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Input";
 import { normalizeApiError } from "@/lib/errors";
-import { submitPublicBooking, type BookingSlot } from "@/lib/api/publicBooking";
+import { findTests, submitPublicBooking, type BookingSlot, type TestFinderResult } from "@/lib/api/publicBooking";
 
 const SLOT_LABELS: Record<BookingSlot, string> = {
   ANYTIME: "Giờ nào cũng được",
   MORNING: "Buổi sáng",
   AFTERNOON: "Buổi chiều",
 };
+
+function TestFinder() {
+  const [query, setQuery] = useState("");
+  const [result, setResult] = useState<TestFinderResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function handleSearch(event: FormEvent) {
+    event.preventDefault();
+    if (query.trim().length < 2) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      setResult(await findTests(query.trim()));
+    } catch (err) {
+      setResult(null);
+      setMessage(normalizeApiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <h2 className="text-base font-semibold">Chưa biết nên xét nghiệm gì?</h2>
+      <p className="mt-1 text-xs text-slate-600">
+        Gõ nhu cầu của bạn (ví dụ: tiểu đường, mỡ máu, gan, tuyến giáp, tổng quát). Đừng nhập tên hay thông tin cá nhân.
+      </p>
+      <form className="mt-3 flex gap-2" onSubmit={handleSearch}>
+        <Input
+          aria-label="Nhu cầu xét nghiệm"
+          maxLength={100}
+          placeholder="Ví dụ: kiểm tra tiểu đường"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <Button type="submit" disabled={busy || query.trim().length < 2}>
+          {busy ? "Đang tìm..." : "Tìm"}
+        </Button>
+      </form>
+      {message ? <p className="mt-2 text-sm text-red-700">{message}</p> : null}
+      {result ? (
+        <div className="mt-3 space-y-3">
+          {result.topics.length === 0 ? (
+            <p className="text-sm text-slate-700">
+              Chưa tìm thấy gợi ý phù hợp. Bạn cứ gửi yêu cầu đặt lịch bên dưới, DxCon sẽ tư vấn khi gọi lại.
+            </p>
+          ) : (
+            result.topics.map((topic) => (
+              <div key={topic.id} className="rounded-lg border border-slate-200 bg-white p-3">
+                <p className="text-sm font-semibold">{topic.title}</p>
+                <p className="mt-1 text-xs text-slate-600">{topic.about}</p>
+                <p className="mt-2 text-xs text-slate-700">
+                  <strong>Thường gồm:</strong> {topic.typical_tests.join(", ")}
+                </p>
+                {topic.catalog_tests.length > 0 ? (
+                  <p className="mt-1 text-xs text-slate-700">
+                    <strong>DxCon có:</strong> {topic.catalog_tests.map((t) => t.name).join(", ")}
+                  </p>
+                ) : null}
+              </div>
+            ))
+          )}
+          <p className="text-xs text-slate-500">{result.disclaimer}</p>
+        </div>
+      ) : null}
+    </section>
+  );
+}
 
 export default function PublicBookingPage() {
   const [fullName, setFullName] = useState("");
@@ -78,6 +147,7 @@ export default function PublicBookingPage() {
           Để lại thông tin, DxCon sẽ gọi lại để xác nhận lịch. Vui lòng <strong>không</strong> nhập
           thông tin bệnh hay kết quả khám vào biểu mẫu này.
         </p>
+        <TestFinder />
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
           <div>
             <Label htmlFor="full_name">Họ và tên *</Label>
