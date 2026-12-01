@@ -12,8 +12,25 @@ import unicodedata
 
 DISCLAIMER = (
     "Gợi ý tham khảo, không thay thế tư vấn của bác sĩ. "
+    "Bạn cần được bác sĩ tư vấn trực tiếp để chỉ định xét nghiệm phù hợp với tình trạng của mình. "
     "Nếu bạn đang có triệu chứng bất thường hoặc khẩn cấp, hãy đến cơ sở y tế."
 )
+
+# Health-insurance (BHYT) note. Only the exclusions confirmed from the published list are stated; whether a
+# given test is paid by BHYT depends on the facility and the doctor's indication, so we send people to ask.
+BHYT_NOTE = (
+    "Bảo hiểm y tế (BHYT) chi trả theo phạm vi được hưởng tại cơ sở khám chữa bệnh. "
+    "Khám sức khỏe không thuộc phạm vi thanh toán của BHYT. "
+    "Để biết xét nghiệm nào được BHYT chi trả, hãy hỏi bác sĩ hoặc cơ sở khám chữa bệnh có hợp đồng BHYT của bạn."
+)
+
+# Official source of the topic content. Only topics whose source has actually been opened and checked carry one.
+# TODO(review): the other topics are general orientation and still need to be matched to official guidelines
+# (Ministry of Health) and the BHYT service list before being treated as sourced.
+SOURCE_DIABETES = {
+    "title": "Bộ Y tế, Quyết định 5481/QĐ-BYT năm 2020 (hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2)",
+    "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+}
 
 # keywords are written without diacritics (queries are normalised the same way).
 # test_terms are matched against catalog test names/codes (also without diacritics).
@@ -30,8 +47,9 @@ TOPICS: list[dict] = [
         "id": "diabetes",
         "title": "Đường huyết và tiểu đường",
         "keywords": ["tieu duong", "duong huyet", "duong mau", "dai thao duong", "hba1c", "glucose", "tien tieu duong"],
-        "about": "Đánh giá đường huyết hiện tại và kiểm soát đường huyết trong vài tháng gần đây.",
-        "tests": ["Đường huyết lúc đói", "HbA1c"],
+        "about": "Chẩn đoán đái tháo đường dựa vào glucose huyết tương lúc đói, HbA1c hoặc nghiệm pháp dung nạp glucose 75g; việc đọc kết quả và kết luận do bác sĩ thực hiện.",
+        "source": SOURCE_DIABETES,
+        "tests": ["Glucose huyết tương lúc đói", "HbA1c", "Nghiệm pháp dung nạp glucose 75g"],
         "test_terms": ["hba1c", "glucose", "duong huyet"],
     },
     {
@@ -166,11 +184,13 @@ def search(query: str, catalog_rows) -> dict:
     return {
         "query": str(query or "")[:100],
         "disclaimer": DISCLAIMER,
+        "bhyt_note": BHYT_NOTE,
         "topics": [
             {
                 "id": t["id"],
                 "title": t["title"],
                 "about": t["about"],
+                "source": t.get("source"),
                 "typical_tests": t["tests"],
                 "catalog_tests": find_catalog_tests(t, catalog_rows),
             }

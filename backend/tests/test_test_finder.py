@@ -40,6 +40,9 @@ class TestFinderRulesTestCase(unittest.TestCase):
         names = [t["name"] for t in out["topics"][0]["catalog_tests"]]
         self.assertEqual(names, ["Đường huyết lúc đói"])
         self.assertIn("không thay thế", out["disclaimer"])
+        self.assertIn("bác sĩ tư vấn trực tiếp", out["disclaimer"])
+        self.assertIn("BHYT", out["bhyt_note"])
+        self.assertTrue(out["topics"][0]["source"]["url"].startswith("https://"))
         self.assertNotIn("price", out["topics"][0]["catalog_tests"][0])
 
 

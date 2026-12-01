@@ -62,11 +62,12 @@ export type TestFinderTopic = {
   id: string;
   title: string;
   about: string;
+  source: { title: string; url: string } | null;
   typical_tests: string[];
   catalog_tests: { code: string; name: string; category: string | null; sample_type: string | null }[];
 };
 
-export type TestFinderResult = { query: string; disclaimer: string; topics: TestFinderTopic[] };
+export type TestFinderResult = { query: string; disclaimer: string; bhyt_note: string; topics: TestFinderTopic[] };
 
 /** Anonymous GET: rule-based Vietnamese test finder (no patient data, no prices). */
 export async function findTests(query: string): Promise<TestFinderResult> {

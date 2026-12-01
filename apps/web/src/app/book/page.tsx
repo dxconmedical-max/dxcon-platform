@@ -67,6 +67,14 @@ function TestFinder() {
                 <p className="mt-2 text-xs text-slate-700">
                   <strong>Thường gồm:</strong> {topic.typical_tests.join(", ")}
                 </p>
+                {topic.source ? (
+                  <p className="mt-1 text-xs text-slate-500">
+                    Nguồn:{" "}
+                    <a href={topic.source.url} target="_blank" rel="noreferrer" className="text-teal-700 underline">
+                      {topic.source.title}
+                    </a>
+                  </p>
+                ) : null}
                 {topic.catalog_tests.length > 0 ? (
                   <p className="mt-1 text-xs text-slate-700">
                     <strong>DxCon có:</strong> {topic.catalog_tests.map((t) => t.name).join(", ")}
@@ -75,7 +83,8 @@ function TestFinder() {
               </div>
             ))
           )}
-          <p className="text-xs text-slate-500">{result.disclaimer}</p>
+          <p className="text-xs text-slate-500">{result.bhyt_note}</p>
+          <p className="text-xs font-medium text-slate-600">{result.disclaimer}</p>
         </div>
       ) : null}
     </section>
