@@ -58,6 +58,25 @@ export async function submitPublicBooking(body: PublicBookingBody): Promise<{ re
   return response.data;
 }
 
+export type TestFinderTopic = {
+  id: string;
+  title: string;
+  about: string;
+  typical_tests: string[];
+  catalog_tests: { code: string; name: string; category: string | null; sample_type: string | null }[];
+};
+
+export type TestFinderResult = { query: string; disclaimer: string; topics: TestFinderTopic[] };
+
+/** Anonymous GET: rule-based Vietnamese test finder (no patient data, no prices). */
+export async function findTests(query: string): Promise<TestFinderResult> {
+  const response = await apiRequest<{ success: boolean; data: TestFinderResult }>(
+    `/api/v1/public/test-finder?q=${encodeURIComponent(query)}`,
+    { timeoutMs: 15_000 },
+  );
+  return response.data;
+}
+
 export async function listBookingRequests(
   ctx: Ctx,
   status?: BookingStatus,

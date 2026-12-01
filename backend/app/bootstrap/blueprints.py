@@ -13,6 +13,7 @@ from app.api.mdm.routes import mdm_bp
 from app.api.partner_foundation.routes import partner_foundation_bp
 from app.api.reception_workspace.routes import reception_workspace_bp
 from app.api.booking_requests.routes import booking_requests_bp
+from app.api.test_finder.routes import test_finder_bp
 from app.api.demo_requests.routes import demo_requests_bp
 from app.api.clinic_orders.routes import clinic_orders_bp, clinic_requests_staff_bp
 from app.api.addons.routes import addons_bp
@@ -497,6 +498,7 @@ def register_blueprints(app):
     app.register_blueprint(reception_workspace_web_bp)
     app.register_blueprint(reception_workspace_bp)
     app.register_blueprint(booking_requests_bp)
+    app.register_blueprint(test_finder_bp)
     app.register_blueprint(demo_requests_bp)
     app.register_blueprint(clinic_orders_bp)
     app.register_blueprint(clinic_requests_staff_bp)
