@@ -25,8 +25,18 @@ BHYT_NOTE = (
 )
 
 # Official source of the topic content. Only topics whose source has actually been opened and checked carry one.
-# TODO(review): the other topics are general orientation and still need to be matched to official guidelines
-# (Ministry of Health) and the BHYT service list before being treated as sourced.
+# TODO(review): the topics without a source are general orientation and still need to be matched to official
+# guidelines (Ministry of Health, https://kcb.vn/phac-do lists only a few) and the BHYT service list.
+SOURCE_HEPATITIS_B = {
+    "title": "Bộ Y tế, Hướng dẫn chẩn đoán và điều trị viêm gan vi rút B (2026, theo kcb.vn là Quyết định 1740/QĐ-BYT)",
+    "url": "https://www.benhnhietdoi.vn/wp-content/uploads/2026/06/BYT.-QD-ban-hanh-HDCDT-viem-gan-vi-rut-B-final-2.signed.pdf",
+}
+
+SOURCE_KIDNEY = {
+    "title": "Bộ Y tế, Quyết định 2388/QĐ-BYT năm 2024 (hướng dẫn chẩn đoán và điều trị bệnh thận mạn), mục Phác đồ của kcb.vn",
+    "url": "https://kcb.vn/phac-do",
+}
+
 SOURCE_DIABETES = {
     "title": "Bộ Y tế, Quyết định 5481/QĐ-BYT năm 2020 (hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2)",
     "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
@@ -72,17 +82,26 @@ TOPICS: list[dict] = [
         "id": "hepatitis_b",
         "title": "Viêm gan B",
         "keywords": ["viem gan b", "hbsag", "hbv", "viem gan"],
-        "about": "Kiểm tra nhiễm vi-rút viêm gan B và miễn dịch.",
-        "tests": ["HBsAg", "Anti-HBs", "Anti-HBc"],
-        "test_terms": ["hbsag", "anti hbs", "anti-hbs", "hbv", "viem gan"],
+        "about": (
+            "Theo hướng dẫn của Bộ Y tế, HBsAg là xét nghiệm tối thiểu để sàng lọc; anti-HBs và anti-HBc làm nếu có điều kiện. "
+            "Các nhóm được khuyến cáo sàng lọc gồm người sinh trước năm 2003, phụ nữ mang thai, người có men gan tăng, "
+            "bạn tình và thành viên gia đình người nhiễm. Việc đọc kết quả và chỉ định tiếp theo do bác sĩ quyết định."
+        ),
+        "source": SOURCE_HEPATITIS_B,
+        "tests": ["HBsAg", "Anti-HBs (nếu có điều kiện)", "Anti-HBc (nếu có điều kiện)"],
+        "test_terms": ["hbsag", "anti hbs", "anti-hbs", "anti hbc", "anti-hbc", "hbv", "viem gan"],
     },
     {
         "id": "kidney",
         "title": "Chức năng thận",
-        "keywords": ["than", "chuc nang than", "creatinin", "ure", "suy than"],
-        "about": "Đánh giá khả năng lọc của thận.",
-        "tests": ["Creatinin", "Ure", "Độ lọc cầu thận (eGFR)"],
-        "test_terms": ["creatinin", "ure", "egfr", "urea"],
+        "keywords": ["than", "chuc nang than", "creatinin", "ure", "suy than", "benh than man"],
+        "about": (
+            "Hướng dẫn của Bộ Y tế về bệnh thận mạn dùng creatinin máu để ước tính độ lọc cầu thận (eGFR) "
+            "và tỉ số albumin/creatinin niệu để đánh giá tổn thương thận. Việc kết luận do bác sĩ thực hiện."
+        ),
+        "source": SOURCE_KIDNEY,
+        "tests": ["Creatinin máu và eGFR", "Albumin/creatinin niệu (uACR)"],
+        "test_terms": ["creatinin", "egfr", "albumin", "acr", "ure", "urea"],
     },
     {
         "id": "gout",
