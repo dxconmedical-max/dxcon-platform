@@ -67,6 +67,11 @@ function TestFinder() {
                 <p className="mt-2 text-xs text-slate-700">
                   <strong>Thường gồm:</strong> {topic.typical_tests.join(", ")}
                 </p>
+                {!topic.source ? (
+                  <p className="mt-1 text-xs italic text-slate-500">
+                    Thông tin tham khảo chung, chưa đối chiếu với hướng dẫn chính thức của Bộ Y tế.
+                  </p>
+                ) : null}
                 {topic.source ? (
                   <p className="mt-1 text-xs text-slate-500">
                     Nguồn:{" "}
