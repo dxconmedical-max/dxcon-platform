@@ -7,9 +7,12 @@ from app.core.authenticated_identity import get_authenticated_identity
 from app.core.authz import roles_required
 from app.core.patient_scope import is_internal_org
 from app.extensions.db import db
-from app.models.biz_order import BizOrder, BizPayment
+from app.models.biz_order import BizOrder, BizPayment, BizSampleQueueItem
+from app.models.lab_payables import LabPayableStatement, LabPayment
+from app.models.partner_foundation import PartnerOrganization
+from app.models.transport_box import TransportBox
 from app.models.sample_collection import SampleCollection
-from app.services import live_location_store
+from app.services import live_location_store, ops_alerts
 
 ops_board_bp = Blueprint("ops_board", __name__, url_prefix="/api/v1/ops-board")
 
@@ -172,6 +175,81 @@ def collections_board():
         "success": True,
         "items": items,
         "summary": {"total": len(items), "unassigned": unassigned, "by_status": by_status},
+    }
+
+
+@ops_board_bp.route("/alerts", methods=["GET"])
+@roles_required(*_ANY_ORG, *_INTERNAL)
+def early_warnings():
+    """Rule-based warnings from internal numbers only: late samples, overdue lab payables, cold boxes, order volume."""
+    denied = _staff_gate()
+    if denied:
+        return denied
+    now = datetime.utcnow()
+
+    samples = (
+        BizSampleQueueItem.query.filter(func.lower(BizSampleQueueItem.stage) != "completed")
+        .order_by(BizSampleQueueItem.collected_at)
+        .limit(500)
+        .all()
+    )
+
+    by_lab = {}
+    for stmt in LabPayableStatement.query.filter(LabPayableStatement.status != "void").all():
+        by_lab.setdefault(stmt.organization_id, []).append((stmt.created_at, float(stmt.total_amount or 0)))
+    paid_by_lab = {
+        org_id: float(total or 0)
+        for org_id, total in db.session.query(LabPayment.organization_id, func.coalesce(func.sum(LabPayment.amount), 0))
+        .group_by(LabPayment.organization_id)
+        .all()
+    }
+    names = {}
+    if by_lab:
+        names = {
+            o.id: o.organization_name
+            for o in PartnerOrganization.query.filter(PartnerOrganization.id.in_(list(by_lab))).all()
+        }
+    labs = [
+        {"name": names.get(org_id) or org_id, "statements": stmts, "paid": paid_by_lab.get(org_id, 0)}
+        for org_id, stmts in by_lab.items()
+    ]
+
+    today = (now + _VN_OFFSET).date()
+    first = today - timedelta(days=28)
+    per_day = {}
+    for (created,) in (
+        db.session.query(BizOrder.created_at)
+        .filter(BizOrder.created_at >= _utc_start(first), func.lower(BizOrder.status) != "cancelled")
+        .all()
+    ):
+        if created:
+            day = (created + _VN_OFFSET).date()
+            per_day[day] = per_day.get(day, 0) + 1
+    series = [per_day.get(first + timedelta(days=i), 0) for i in range(28)]
+
+    alerts = (
+        ops_alerts.sample_delays(samples, now)
+        + ops_alerts.overdue_payables(labs, now)
+        + ops_alerts.cold_chain_issues(TransportBox.query.all())
+    )
+    alerts.sort(key=lambda a: 0 if a["severity"] == "critical" else 1)
+    return {
+        "success": True,
+        "generated_at": now.isoformat() + "Z",
+        "summary": {
+            "critical": sum(1 for a in alerts if a["severity"] == "critical"),
+            "warning": sum(1 for a in alerts if a["severity"] == "warning"),
+        },
+        "alerts": alerts,
+        "forecast": ops_alerts.order_forecast(series),
+        "thresholds": {
+            "sample_warn_hours": ops_alerts.SAMPLE_WARN_HOURS,
+            "sample_critical_hours": ops_alerts.SAMPLE_CRITICAL_HOURS,
+            "payable_warn_days": ops_alerts.PAYABLE_WARN_DAYS,
+            "payable_critical_days": ops_alerts.PAYABLE_CRITICAL_DAYS,
+            "temp_range_c": [ops_alerts.TEMP_MIN_C, ops_alerts.TEMP_MAX_C],
+            "low_battery_percent": ops_alerts.LOW_BATTERY_PERCENT,
+        },
     }
 
 

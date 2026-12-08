@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { AppShell } from "@/components/layout/AppShell";
+import { OperationsAlerts } from "@/components/pilot/OperationsAlerts";
 import { PilotReadinessHub } from "@/components/pilot/PilotReadinessHub";
 
 export const metadata = { title: "Vận hành" };
@@ -25,6 +26,7 @@ export default function OperationsPage() {
           Phiếu hỗ trợ
         </Link>
       </div>
+      <OperationsAlerts />
       <PilotReadinessHub
         title="Bảng điều khiển vận hành"
         subtitle="Đơn hôm nay, sự cố, nhân viên thu mẫu và tín hiệu SLA từ trung tâm vận hành."

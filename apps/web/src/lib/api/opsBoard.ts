@@ -97,3 +97,29 @@ export async function fetchReport(ctx: Ctx, dateFrom = "", dateTo = ""): Promise
   );
   return res.data ?? res;
 }
+
+export type EarlyAlert = {
+  type: "sample_delay" | "lab_payable_overdue" | "cold_chain";
+  severity: "critical" | "warning";
+  message: string;
+};
+
+export type EarlyWarnings = {
+  summary: { critical: number; warning: number };
+  alerts: EarlyAlert[];
+  forecast: {
+    enough_data: boolean;
+    days_used: number;
+    expected_per_day?: number;
+    trend?: "up" | "down" | "flat";
+    note: string;
+  };
+};
+
+export async function fetchEarlyWarnings(ctx: Ctx): Promise<EarlyWarnings> {
+  const res = await apiRequest<EarlyWarnings & { data?: EarlyWarnings }>(`/api/v1/ops-board/alerts`, {
+    token: ctx.token,
+    organizationId: ctx.organizationId,
+  });
+  return res.data ?? res;
+}
