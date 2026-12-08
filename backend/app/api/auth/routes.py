@@ -1,3 +1,4 @@
+import os
 from datetime import datetime
 
 from flask import Blueprint, request
@@ -66,6 +67,15 @@ def _issue_tokens(user):
     return access_token, refresh_token
 
 
+def _public_register_enabled() -> bool:
+    from flask import current_app
+
+    configured = current_app.config.get("ALLOW_PUBLIC_REGISTER")
+    if configured is None:
+        configured = os.getenv("ALLOW_PUBLIC_REGISTER", "").strip().lower() in {"1", "true", "yes", "on"}
+    return bool(configured)
+
+
 @auth_bp.route("/register", methods=["POST"])
 def register():
     """Public self-registration is PATIENT-only (RC P0 privilege escalation fix)."""
@@ -83,7 +93,9 @@ def register():
     # Never allow privileged roles via public register — staff are provisioned by admins.
     if requested_role != "PATIENT":
         return {"error": "Public registration only allows PATIENT role"}, 403
-    if is_strict_env(current_app) and current_app.config.get("ALLOW_PUBLIC_REGISTER") is False:
+    # In staging/production nobody can self-register unless an admin switched it on explicitly:
+    # no DxCon app uses this endpoint, and a patient account could read other records on login-only APIs.
+    if is_strict_env(current_app) and not _public_register_enabled():
         return {"error": "Public registration is disabled"}, 403
     role = validate_role("PATIENT", ALL_ROLES)
 
