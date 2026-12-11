@@ -54,7 +54,19 @@ class RcSecurityGateTests(unittest.TestCase):
         )
         self.assertEqual(resp.status_code, 403)
 
-    def test_public_register_patient_ok(self):
+    def test_public_register_is_off_in_production_by_default(self):
+        resp = self.client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": "patient.rc@example.com",
+                "password": "SecurePass123!",
+                "role": "PATIENT",
+            },
+        )
+        self.assertEqual(resp.status_code, 403)
+
+    def test_public_register_patient_ok_when_explicitly_enabled(self):
+        self.app.config["ALLOW_PUBLIC_REGISTER"] = True
         resp = self.client.post(
             "/api/v1/auth/register",
             json={
