@@ -12,6 +12,11 @@ const ACTIONS = [
     description: "Duyệt chuyên môn: duyệt, từ chối hoặc mở lại.",
   },
   {
+    label: "Soi nhanh chỉ số",
+    href: "/app/doctor/quick-check",
+    description: "Nhập vài chỉ số để xem cái nào bất thường, nguy kịch hoặc thay đổi đột ngột.",
+  },
+  {
     label: "Bảng trả kết quả",
     href: "/app/lab/release",
     description: "Phát hành kết quả đã duyệt để bệnh nhân tải về.",
